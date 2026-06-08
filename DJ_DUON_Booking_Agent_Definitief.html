@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ DU-ON · AI Booking Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#050505;--card:#111;--border:#2a2318;--bg:#8a6a2a;--gold:#c9a84c;--gl:#e8c96a;--gd:#7a6030;--tx:#f0e8d8;--td:#9a8a6a;--tm:#5a4e38}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bk);color:var(--tx);font-family:'Montserrat',sans-serif;overflow-x:hidden}
+.wrap{max-width:900px;margin:0 auto;padding:36px 24px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:48px;padding-bottom:22px;border-bottom:1px solid var(--bg);position:relative}
+header::after{content:'';position:absolute;bottom:-1px;left:0;width:120px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.logo{display:flex;align-items:center;gap:16px}
+.lmark{width:48px;height:48px;border:2px solid var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(201,168,76,.15)}
+.lmark::before{content:'D';font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;background:linear-gradient(145deg,var(--gl),var(--gold),#8a6a2a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lname{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;letter-spacing:.12em;background:linear-gradient(135deg,var(--gl),var(--gold),#8a6a2a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-transform:uppercase}
+.lsub{font-size:9px;color:var(--tm);font-weight:500;letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
+.badge{display:flex;align-items:center;gap:7px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.25);border-radius:100px;padding:6px 14px;font-size:10px;color:var(--gold);font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.dot{width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 5px var(--gold);animation:blink 2.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* API KEY SETUP BANNER */
+.setup-banner{background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:20px 24px;margin-bottom:32px}
+.setup-banner h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--gl);margin-bottom:6px}
+.setup-banner p{font-size:12px;color:var(--td);line-height:1.6;margin-bottom:14px}
+.setup-banner a{color:var(--gold);text-decoration:underline}
+.api-row{display:flex;gap:10px;align-items:center}
+.api-input{flex:1;background:#0a0a0a;border:1px solid var(--bg);border-radius:7px;color:var(--tx);font-family:'Montserrat',sans-serif;font-size:12px;padding:10px 14px;outline:none;transition:border-color .2s}
+.api-input:focus{border-color:var(--gold)}
+.api-input::placeholder{color:var(--tm)}
+.api-save{padding:10px 18px;background:linear-gradient(135deg,#1a1200,#2a1e00);border:1px solid var(--gold);border-radius:7px;color:var(--gl);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all .2s}
+.api-save:hover{box-shadow:0 0 16px rgba(201,168,76,.2)}
+.api-status{font-size:11px;margin-top:8px;padding:6px 10px;border-radius:5px;display:none}
+.api-status.ok{background:rgba(40,180,80,.1);border:1px solid rgba(40,180,80,.3);color:#5de88a}
+.api-status.err{background:rgba(180,40,40,.1);border:1px solid rgba(180,40,40,.3);color:#e06060}
+
+.eyebrow{font-size:9px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--gd);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';display:inline-block;width:26px;height:1px;background:var(--gd)}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,5vw,50px);font-weight:600;line-height:1.05;margin-bottom:12px}
+h1 em{font-style:italic;background:linear-gradient(135deg,var(--gl),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.herop{font-size:13px;color:var(--td);line-height:1.7;max-width:500px;font-weight:300;margin-bottom:32px}
+.gdiv{width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:12px 0 22px}
+
+.flow{display:flex;align-items:center;background:var(--card);border:1px solid var(--bg);border-radius:10px;padding:16px 20px;margin-bottom:36px;overflow-x:auto;position:relative}
+.flow::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
+.fs{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:68px;flex:1}
+.fi{font-size:16px;width:36px;height:36px;border:1px solid var(--bg);border-radius:7px;display:flex;align-items:center;justify-content:center;background:rgba(201,168,76,.04)}
+.fl{font-size:8px;color:var(--tm);text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.fa{color:var(--gd);font-size:12px;padding:0 4px;flex-shrink:0}
+
+.card{background:var(--card);border:1px solid var(--bg);border-radius:14px;overflow:hidden;margin-bottom:20px;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent 0%,var(--gold) 30%,var(--gl) 50%,var(--gold) 70%,transparent 100%);opacity:.55}
+.cc{position:absolute;width:16px;height:16px;border-color:var(--gold);border-style:solid;opacity:.35}
+.cc.tl{top:5px;left:5px;border-width:1px 0 0 1px}.cc.tr{top:5px;right:5px;border-width:1px 1px 0 0}
+.cc.bl{bottom:5px;left:5px;border-width:0 0 1px 1px}.cc.br{bottom:5px;right:5px;border-width:0 1px 1px 0}
+.ch{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(201,168,76,.03)}
+.ch h2{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0}
+.tag{margin-left:auto;font-size:8px;color:var(--gd);background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.15);border-radius:4px;padding:3px 9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.cb{padding:22px}
+
+.gmail-bar{background:rgba(201,168,76,.03);border-bottom:1px solid var(--border);padding:9px 18px;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--td)}
+.gmail-addr{margin-left:auto;font-size:10px;color:var(--tm)}
+.unread-badge{background:rgba(201,168,76,.15);color:var(--gold);font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.06em}
+
+.inbox-item{display:flex;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .2s;position:relative}
+.inbox-item:last-child{border-bottom:none}
+.inbox-item:hover{background:rgba(201,168,76,.04)}
+.inbox-item.unread{background:rgba(201,168,76,.03)}
+.inbox-item.unread .ifrom{font-weight:600}
+.inbox-item.selected{background:rgba(201,168,76,.08);border-left:2px solid var(--gold)}
+.udot{width:7px;height:7px;background:var(--gold);border-radius:50%;flex-shrink:0;margin-top:5px}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.imeta{flex:1;min-width:0}
+.ifrom{font-size:12px;color:var(--tx);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isubj{font-size:11px;color:var(--td);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iprev{font-size:10px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itime{font-size:10px;color:var(--tm);flex-shrink:0}
+
+.process-btn{margin:12px 18px;width:calc(100% - 36px);padding:10px 16px;background:rgba(201,168,76,.06);border:1px solid var(--gold);border-radius:7px;color:var(--gl);font-family:'Montserrat',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;display:none;transition:all .2s}
+.process-btn:hover{background:rgba(201,168,76,.12)}
+
+.exlbl{font-size:9px;color:var(--tm);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+.exs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.ex{background:transparent;border:1px solid var(--bg);border-radius:5px;padding:6px 12px;color:var(--td);font-size:11px;cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif}
+.ex:hover{background:rgba(201,168,76,.08);border-color:var(--gold);color:var(--gold)}
+
+textarea{width:100%;height:130px;background:#0a0a0a;border:1px solid var(--bg);border-radius:8px;color:var(--tx);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:300;line-height:1.7;padding:14px 16px;resize:vertical;outline:none;transition:border-color .2s}
+textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.07)}
+textarea::placeholder{color:var(--tm)}
+
+.runbtn{width:100%;margin-top:14px;padding:14px 20px;background:linear-gradient(135deg,#1a1200,#2a1e00,#1a1200);border:1px solid var(--gold);border-radius:8px;color:var(--gl);font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:9px}
+.runbtn:hover{box-shadow:0 0 24px rgba(201,168,76,.18)}
+.runbtn:disabled{opacity:.5;cursor:not-allowed}
+.spinner{display:none;width:13px;height:13px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.thinking{display:none;margin-top:12px;background:rgba(201,168,76,.05);border:1px solid rgba(201,168,76,.2);border-radius:7px;padding:12px 16px;font-size:11px;color:var(--td);align-items:center;gap:10px}
+.err{display:none;margin-top:12px;background:rgba(180,40,40,.08);border:1px solid rgba(180,40,40,.3);border-radius:7px;padding:12px 14px;color:#e06060;font-size:12px;line-height:1.5}
+
+#out{display:none}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.di{background:#0a0a0a;border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.di.found{border-color:rgba(201,168,76,.35)}
+.dil{font-size:9px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.div2{font-size:12px;font-weight:500;color:var(--gl)}
+.div2.miss{color:var(--tm);font-weight:400;font-size:11px}
+
+.emock{background:#0a0a0a}
+.etb{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;font-size:10px;color:var(--tm)}
+.edot{width:9px;height:9px;border-radius:50%;opacity:.5}
+.efields{padding:11px 18px;border-bottom:1px solid var(--border)}
+.ef{display:flex;gap:10px;align-items:baseline;padding:4px 0;font-size:11px}
+.efl{font-size:8px;font-weight:700;color:var(--gd);letter-spacing:.12em;min-width:58px;text-transform:uppercase}
+.ebody{padding:20px 22px;font-size:12px;line-height:1.8;color:var(--td);white-space:pre-wrap;font-weight:300;min-height:100px}
+.sbar{display:flex;border-top:1px solid var(--border);padding:14px 20px}
+.stat{flex:1;text-align:center;border-right:1px solid var(--border);padding:0 10px}
+.stat:last-child{border-right:none}
+.sv{display:block;font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--gold);line-height:1;margin-bottom:3px}
+.sl{font-size:8px;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.09em}
+
+.action-bar{display:flex;border-top:1px solid var(--bg)}
+.abtn{flex:1;padding:13px 10px;background:transparent;border:none;font-family:'Montserrat',sans-serif;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:7px}
+.abtn:hover{background:rgba(201,168,76,.06)}
+.abtn.gmail{color:var(--gl);border-left:1px solid var(--bg);font-weight:700}
+.abtn.gmail:hover{background:rgba(201,168,76,.1);box-shadow:inset 0 0 20px rgba(201,168,76,.05)}
+
+footer{text-align:center;margin-top:48px;padding-top:22px;border-top:1px solid var(--border);font-size:10px;color:var(--tm);font-weight:500;letter-spacing:.09em;text-transform:uppercase}
+footer span{color:var(--gd)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">
+    <div class="lmark"></div>
+    <div><div class="lname">DU-ON</div><div class="lsub">AI Booking Agent</div></div>
+  </div>
+  <div class="badge"><div class="dot"></div>Agent online</div>
+</header>
+
+<!-- API KEY SETUP -->
+<div class="setup-banner" id="setupBanner">
+  <h3>🔑 Eenmalige setup — API sleutel invoeren</h3>
+  <p>Deze agent gebruikt de Claude AI API. Voer hieronder je Anthropic API sleutel in om de agent te activeren. Je sleutel wordt alleen lokaal opgeslagen in je browser en nergens naartoe verstuurd.<br>
+  Nog geen sleutel? Maak gratis een account aan op <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key.</p>
+  <div class="api-row">
+    <input type="password" class="api-input" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+    <button class="api-save" onclick="saveApiKey()">Activeer agent ⚡</button>
+  </div>
+  <div class="api-status" id="apiStatus"></div>
+</div>
+
+<div class="eyebrow">AI Marketing Agent</div>
+<h1>Automatiseer je<br><em>booking replies</em><br>in seconden.</h1>
+<div class="gdiv"></div>
+<p class="herop">Klik een e-mail uit de inbox of plak een boeking handmatig. De agent analyseert de aanvraag, schrijft een professionele reply en opent Gmail direct klaar om te versturen.</p>
+
+<div class="flow">
+  <div class="fs"><div class="fi">📬</div><div class="fl">Gmail inbox</div></div>
+  <div class="fa">→</div>
+  <div class="fs"><div class="fi">🔍</div><div class="fl">Analyseer</div></div>
+  <div class="fa">→</div>
+  <div class="fs"><div class="fi">🤖</div><div class="fl">Claude AI</div></div>
+  <div class="fa">→</div>
+  <div class="fs"><div class="fi">✉️</div><div class="fl">Concept reply</div></div>
+  <div class="fa">→</div>
+  <div class="fs"><div class="fi">📤</div><div class="fl">Gmail versturen</div></div>
+</div>
+
+<!-- INBOX -->
+<div class="card">
+  <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+  <div class="ch">
+    <span>📬</span>
+    <h2>Gmail Inbox — djduonbooking@gmail.com</h2>
+    <span class="tag" id="unreadBadge" style="background:rgba(201,168,76,.15);color:var(--gold)">3 nieuw</span>
+  </div>
+  <div class="gmail-bar">
+    <svg width="14" height="11" viewBox="0 0 14 11" fill="none"><rect x=".5" y=".5" width="13" height="10" rx="1" stroke="#8a6a2a"/><path d="M1 1l6 4.5L13 1" stroke="#c9a84c" stroke-width="1.1"/></svg>
+    Gmail
+    <span class="gmail-addr">djduonbooking@gmail.com</span>
+    <span class="unread-badge" id="unreadCount">3 NIEUW</span>
+  </div>
+  <div id="inboxList">
+    <div class="inbox-item unread" onclick="selectEmail(0)" id="ei0">
+      <div class="udot"></div>
+      <div class="avatar" style="background:#1a2540;color:#8ea8f5">SJ</div>
+      <div class="imeta">
+        <div class="ifrom">Sara Janssen</div>
+        <div class="isubj">Boeking DJ voor verjaardag</div>
+        <div class="iprev">Hoi! Ik wil graag een DJ boeken op 20 juni in Amsterdam, Club Up...</div>
+      </div>
+      <div class="itime">10:24</div>
+    </div>
+    <div class="inbox-item unread" onclick="selectEmail(1)" id="ei1">
+      <div class="udot"></div>
+      <div class="avatar" style="background:#0d2318;color:#5ec8a0">JM</div>
+      <div class="imeta">
+        <div class="ifrom">James Miller</div>
+        <div class="isubj">DJ Booking — Company Year-End Party</div>
+        <div class="iprev">Hi! Year-end party at Westergasfabriek, 150 guests, house & top 40...</div>
+      </div>
+      <div class="itime">09:11</div>
+    </div>
+    <div class="inbox-item unread" onclick="selectEmail(2)" id="ei2">
+      <div class="udot"></div>
+      <div class="avatar" style="background:#2a1800;color:#f0a84c">PP</div>
+      <div class="imeta">
+        <div class="ifrom">Pinkpop Festival</div>
+        <div class="isubj">Optreden op festival — afterparty</div>
+        <div class="iprev">Festival 15 augustus, tent van 400 personen, afterparty 23:00-02:00...</div>
+      </div>
+      <div class="itime">Gisteren</div>
+    </div>
+    <div class="inbox-item" onclick="selectEmail(3)" id="ei3">
+      <div class="udot" style="opacity:0"></div>
+      <div class="avatar" style="background:#200d18;color:#e890b8">LB</div>
+      <div class="imeta">
+        <div class="ifrom">Lisa van den Berg</div>
+        <div class="isubj">Bruiloft DJ gevraagd — september</div>
+        <div class="iprev">Bruiloft 6 september Utrecht, 120 gasten, pop & jaren 80/90, budget €800...</div>
+      </div>
+      <div class="itime">Ma</div>
+    </div>
+    <div class="inbox-item" onclick="selectEmail(4)" id="ei4">
+      <div class="udot" style="opacity:0"></div>
+      <div class="avatar" style="background:#18102a;color:#c090f5">MK</div>
+      <div class="imeta">
+        <div class="ifrom">Mike de Kruijf</div>
+        <div class="isubj">Studentenfeest 18 december Rotterdam</div>
+        <div class="iprev">200 man in De Maassilo, 18 december, hiphop en house...</div>
+      </div>
+      <div class="itime">Za</div>
+    </div>
+  </div>
+  <button class="process-btn" id="processBtn" onclick="processSelected()">⚡ Verwerk deze e-mail met AI agent →</button>
+</div>
+
+<!-- INPUT -->
+<div class="card">
+  <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+  <div class="ch"><span>📨</span><h2>Booking aanvraag</h2><span class="tag">Stap 1</span></div>
+  <div class="cb">
+    <div class="exlbl">Of plak handmatig / probeer een voorbeeld →</div>
+    <div class="exs">
+      <button class="ex" onclick="loadEx(0)">🇳🇱 Verjaardag</button>
+      <button class="ex" onclick="loadEx(1)">🇬🇧 Corporate</button>
+      <button class="ex" onclick="loadEx(2)">🇳🇱 Festival</button>
+      <button class="ex" onclick="loadEx(3)">🇳🇱 Bruiloft</button>
+      <button class="ex" onclick="loadEx(4)">🇳🇱 Studentenfeest</button>
+    </div>
+    <textarea id="inq" placeholder="Plak de booking e-mail hier, of klik een e-mail uit de inbox hierboven..."></textarea>
+    <div class="thinking" id="thinking">
+      <div class="spinner" style="display:block"></div>
+      <span>Agent analyseert de e-mail via Claude AI...</span>
+    </div>
+    <div class="err" id="errBox"></div>
+    <button class="runbtn" id="runBtn" onclick="runAgent()">
+      <div class="spinner" id="spin"></div>
+      <span id="btxt">⚡ Analyseer met AI agent</span>
+    </button>
+  </div>
+</div>
+
+<!-- OUTPUT -->
+<div id="out">
+  <div class="card">
+    <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+    <div class="ch"><span>🔍</span><h2>Gedetecteerde informatie</h2><span class="tag">Stap 2</span></div>
+    <div class="cb"><div class="dgrid" id="dgrid"></div></div>
+  </div>
+  <div class="card">
+    <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+    <div class="ch"><span>✉️</span><h2>AI concept-reply</h2><span class="tag">Stap 3 — klaar om te versturen</span></div>
+    <div style="padding:0">
+      <div class="emock">
+        <div class="etb">
+          <div class="edot" style="background:#ff5f57"></div>
+          <div class="edot" style="background:#ffbd2e"></div>
+          <div class="edot" style="background:#28ca41"></div>
+          <span style="margin-left:6px">Gmail concept · djduonbooking@gmail.com</span>
+        </div>
+        <div class="efields">
+          <div class="ef"><span class="efl">Aan:</span><span id="dTo">—</span></div>
+          <div class="ef"><span class="efl">Onderwerp:</span><span id="dSubj">—</span></div>
+        </div>
+        <div class="ebody" id="dBody">…</div>
+        <div class="sbar">
+          <div class="stat"><span class="sv" id="sTime">—</span><div class="sl">Reactietijd</div></div>
+          <div class="stat"><span class="sv" id="sFields">—</span><div class="sl">Velden gevonden</div></div>
+          <div class="stat"><span class="sv" id="sLang">—</span><div class="sl">Taal</div></div>
+          <div class="stat"><span class="sv">0</span><div class="sl">Handmatig werk</div></div>
+        </div>
+      </div>
+      <div class="action-bar">
+        <button class="abtn" onclick="copyDraft()">📋 <span id="copyTxt">Kopieer concept</span></button>
+        <button class="abtn gmail" onclick="openGmail()">✉️ Openen in Gmail →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>Gebouwd met <span>Claude AI API</span> · DJ DU-ON · Minor Digital Marketing</footer>
+</div>
+
+<script>
+const EMAILS=[
+  {body:`Van: sara.janssen@gmail.com\nOnderwerp: Boeking DJ voor verjaardag\n\nHoi! Ik wil graag een DJ boeken voor mijn verjaardag op 20 juni in Amsterdam. We zijn met 60 mensen en het feest is van 21:00 tot 02:00 in Club Up. Wat zijn de kosten?`},
+  {body:`From: james.miller@company.com\nSubject: DJ Booking - Company Year-End Party\n\nHi there! We're organizing our company year-end party on December 14th at the Westergasfabriek in Amsterdam. Approximately 150 guests. We're looking for a DJ who can play commercial house and top 40. Can you send us information about availability and pricing?`},
+  {body:`Van: festival@pinkpop.nl\nOnderwerp: Optreden op festival\n\nDag DJ DU-ON! Wij organiseren een lokaal festival op 15 augustus. We hebben een tent van 400 personen. We zoeken een DJ voor de afterparty van 23:00 tot 02:00. Heb je nog beschikbaarheid?`},
+  {body:`Van: lisa.vdberg@hotmail.com\nOnderwerp: Bruiloft DJ gevraagd\n\nGoedemiddag, wij zoeken een DJ voor onze bruiloft op 6 september in Utrecht. Circa 120 gasten, van 17:00 tot 01:00. Mix van pop en jaren 80/90. Budget rond €800. Kunt u meer info sturen?\n\nMet vriendelijke groet, Lisa`},
+  {body:`Van: m.dekruijf@gmail.com\nOnderwerp: Studentenfeest Rotterdam\n\nHey! We willen een groot studentenfeest voor 200 man in Rotterdam op 18 december. Locatie is De Maassilo. Hiphop en house. Wat kost dat? Mike`}
+];
+
+let selIdx=null, startTime=null, apiKey='';
+
+// Load saved API key
+window.addEventListener('load', function(){
+  const saved = localStorage.getItem('duon_api_key');
+  if(saved){ apiKey=saved; showKeyActive(); }
+});
+
+function saveApiKey(){
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if(!val.startsWith('sk-ant-')){
+    showStatus('Ongeldige sleutel. Een Anthropic API sleutel begint met sk-ant-', false);
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('duon_api_key', val);
+  showKeyActive();
+}
+
+function showKeyActive(){
+  document.getElementById('apiKeyInput').value = '••••••••••••••••••••••••';
+  showStatus('✅ API sleutel actief — agent is klaar voor gebruik!', true);
+}
+
+function showStatus(msg, ok){
+  const el = document.getElementById('apiStatus');
+  el.textContent = msg;
+  el.className = 'api-status ' + (ok?'ok':'err');
+  el.style.display = 'block';
+}
+
+function loadEx(i){ document.getElementById('inq').value=EMAILS[i].body; }
+
+function selectEmail(i){
+  document.querySelectorAll('.inbox-item').forEach(el=>el.classList.remove('selected'));
+  const item=document.getElementById('ei'+i);
+  item.classList.add('selected');
+  item.classList.remove('unread');
+  const dot=item.querySelector('.udot');
+  if(dot)dot.style.opacity='0';
+  selIdx=i;
+  document.getElementById('processBtn').style.display='block';
+  const n=document.querySelectorAll('.inbox-item.unread').length;
+  if(n===0){
+    document.getElementById('unreadCount').style.display='none';
+    document.getElementById('unreadBadge').style.display='none';
+  } else {
+    document.getElementById('unreadCount').textContent=n+' NIEUW';
+    document.getElementById('unreadBadge').textContent=n+' nieuw';
+  }
+}
+
+function processSelected(){
+  if(selIdx===null)return;
+  document.getElementById('inq').value=EMAILS[selIdx].body;
+  runAgent();
+}
+
+async function runAgent(){
+  if(!apiKey){
+    document.getElementById('errBox').textContent='⚠️ Voer eerst een API sleutel in via het setup-veld bovenaan.';
+    document.getElementById('errBox').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  const inq=document.getElementById('inq').value.trim();
+  if(!inq)return;
+
+  const btn=document.getElementById('runBtn'),sp=document.getElementById('spin'),bt=document.getElementById('btxt');
+  const th=document.getElementById('thinking'),eb=document.getElementById('errBox');
+  btn.disabled=true; sp.style.display='block'; bt.textContent='Bezig...';
+  th.style.display='flex'; eb.style.display='none';
+  document.getElementById('out').style.display='none';
+  startTime=Date.now();
+
+  const sys=`Je bent de AI booking agent voor DJ DU-ON, een professionele Nederlandse DJ.
+Analyseer inkomende booking e-mails en schrijf een professionele concept-reply.
+
+DJ DU-ON info:
+- E-mail: djduonbooking@gmail.com | Website: djduon.nl
+- Genres: house, techno, hiphop, top 40, jaren 80/90, commercial, festival sets
+- Benodigde info: datum, locatie/venue, aantal gasten, begin/eindtijd, budget, muziekvoorkeur
+- Toon: professioneel, warm en enthousiast
+
+Reageer ALLEEN met geldige JSON, geen markdown, geen extra tekst:
+{
+  "detected": {
+    "date": "waarde of null",
+    "location": "waarde of null",
+    "guests": "waarde of null",
+    "time": "waarde of null",
+    "budget": "waarde of null",
+    "genre": "waarde of null"
+  },
+  "language": "NL of EN",
+  "sender_name": "voornaam of null",
+  "sender_email": "e-mailadres of null",
+  "subject": "Re: [origineel onderwerp]",
+  "reply": "volledige e-mail reply tekst"
+}
+
+Regels voor de reply:
+- Gebruik de taal van de aanvraag (Nederlands of Engels)
+- Persoonlijk, gebruik de voornaam van de afzender
+- Bedank voor de interesse
+- Bevestig de informatie die je hebt ontvangen
+- Vraag specifiek om de ontbrekende informatie
+- Eindig met: Met vriendelijke groet, DJ DU-ON Team | djduonbooking@gmail.com | djduon.nl`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-calls':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:sys,
+        messages:[{role:'user',content:`Analyseer deze booking aanvraag en reageer alleen met JSON:\n\n${inq}`}]
+      })
+    });
+    const d=await r.json();
+    if(!r.ok||d.error)throw new Error(d.error?.message||'API fout ('+r.status+')');
+    const raw=d.content.map(b=>b.text||'').join('');
+    const result=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    renderOutput(result);
+  }catch(e){
+    eb.textContent='Fout: '+e.message;
+    eb.style.display='block';
+    resetBtn();
+  }
+}
+
+function resetBtn(){
+  document.getElementById('runBtn').disabled=false;
+  document.getElementById('spin').style.display='none';
+  document.getElementById('btxt').textContent='⚡ Analyseer met AI agent';
+  document.getElementById('thinking').style.display='none';
+}
+
+function renderOutput(r){
+  const el=((Date.now()-startTime)/1000).toFixed(1)+'s';
+  const fs=[{k:'date',l:'📅 Datum'},{k:'location',l:'📍 Locatie'},{k:'guests',l:'👥 Gasten'},{k:'time',l:'⏰ Tijd'},{k:'budget',l:'💰 Budget'},{k:'genre',l:'🎵 Genre'}];
+  let n=0;
+  document.getElementById('dgrid').innerHTML=fs.map(f=>{
+    const v=r.detected&&r.detected[f.k],ok=v&&v!=='null'&&v!==null;
+    if(ok)n++;
+    return`<div class="di${ok?' found':''}"><div class="dil">${f.l}</div><div class="div2${ok?'':' miss'}">${ok?v:'✗ Ontbreekt'}</div></div>`;
+  }).join('');
+  document.getElementById('dTo').textContent=r.sender_email||'(afzender)';
+  document.getElementById('dSubj').textContent=r.subject||'Re: Boeking';
+  document.getElementById('dBody').textContent=r.reply||'—';
+  document.getElementById('sTime').textContent=el;
+  document.getElementById('sFields').textContent=n+'/6';
+  document.getElementById('sLang').textContent=r.language||'—';
+  document.getElementById('out').style.display='block';
+  document.getElementById('out').scrollIntoView({behavior:'smooth',block:'start'});
+  resetBtn();
+}
+
+function copyDraft(){
+  const s=document.getElementById('dSubj').textContent,b=document.getElementById('dBody').textContent;
+  navigator.clipboard.writeText('Onderwerp: '+s+'\n\n'+b).then(()=>{
+    const el=document.getElementById('copyTxt');
+    el.textContent='Gekopieerd!';
+    setTimeout(()=>el.textContent='Kopieer concept',2000);
+  });
+}
+
+function openGmail(){
+  const to=document.getElementById('dTo').textContent.trim();
+  const subj=document.getElementById('dSubj').textContent.trim();
+  const body=document.getElementById('dBody').textContent.trim();
+  const url='https://mail.google.com/mail/?view=cm&fs=1'
+    +'&to='+encodeURIComponent(to==='(afzender)'?'':to)
+    +'&su='+encodeURIComponent(subj)
+    +'&body='+encodeURIComponent(body)
+    +'&from=djduonbooking@gmail.com';
+  window.open(url,'_blank');
+}
+</script>
+</body>
+</html>
